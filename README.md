@@ -9,7 +9,7 @@ check for updates.
 **Website:** [snipvero.app](https://snipvero.app) ·
 **Support:** [support@snipvero.app](mailto:support@snipvero.app)
 
-> **Status: beta (0.2.0-beta.2).** macOS on Apple silicon is the only supported platform. See
+> **Status: beta (0.2.0-beta.3).** macOS on Apple silicon is the only supported platform. See
 > [Download](#download) and [Known limitations](#known-limitations).
 
 ## Features
@@ -80,7 +80,7 @@ Intel Macs are not supported by the beta: an Intel or universal build has not be
 ## Download
 
 The macOS beta is available as a disk image (`.dmg`) for Apple silicon from
-[GitHub Releases](https://github.com/ugokkaya/Snipvero/releases/tag/v0.2.0-beta.2). Each
+[GitHub Releases](https://github.com/ugokkaya/Snipvero/releases/tag/v0.2.0-beta.3). Each
 release lists the SHA-256 checksum of its disk image in `SHA256SUMS.txt`. You need macOS 14 or
 later on a Mac with Apple silicon (M1 or later).
 
