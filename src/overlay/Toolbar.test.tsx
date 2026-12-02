@@ -3,12 +3,17 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { setLanguage } from "../i18n";
-import { Toolbar } from "./Toolbar";
+import { TOOLBAR_SIZE, Toolbar } from "./Toolbar";
 import { INITIAL_EDITOR } from "./editor";
 
 afterEach(() => setLanguage("en"));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+it("is as wide as 14 buttons, the style button, three separators and their gaps", () => {
+  // 4 + 14 × 28 + 36 + 3 × 7 + 17 × 2 + 4: colour and size moved into the popover.
+  expect(TOOLBAR_SIZE).toEqual({ width: 491, height: 36 });
+});
 
 it("shows custom tooltips for every tool, including disabled actions, without changing clicks", () => {
   const container = document.createElement("div");
@@ -113,6 +118,7 @@ it("offers a five-second recapture, warns about annotations and disables it duri
 
 it("offers fill, blur and highlight, and dims the style buttons they do not use", () => {
   const container = document.createElement("div");
+  document.body.append(container);
   const root = createRoot(container);
   const send = vi.fn();
   const render = (controls: { color: boolean; size: boolean }) =>
@@ -137,9 +143,11 @@ it("offers fill, blur and highlight, and dims the style buttons they do not use"
       ),
     );
   const swatches = () => [
-    ...container.querySelectorAll<HTMLButtonElement>('[aria-label^="Color"]'),
+    ...container.querySelectorAll<HTMLButtonElement>('[aria-label^="Color #"]'),
   ];
   const sizes = () => [...container.querySelectorAll<HTMLButtonElement>('[aria-label*="stroke"]')];
+  const styleButton = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Color and size"]');
   try {
     render({ color: false, size: false });
     for (const label of ["Fill", "Blur", "Highlight"]) {
@@ -148,20 +156,120 @@ it("offers fill, blur and highlight, and dims the style buttons they do not use"
     expect(
       container.querySelector('button[aria-label^="Blur"]')?.getAttribute("aria-pressed"),
     ).toBe("true");
-    expect(swatches().length).toBeGreaterThan(0);
-    expect(swatches().every((b) => b.disabled)).toBe(true);
-    expect(sizes().every((b) => b.disabled)).toBe(true);
+    // Blur uses neither colour nor size: the style button is dimmed and opens nothing.
+    expect(styleButton()?.disabled).toBe(true);
+    act(() => styleButton()?.click());
+    expect(swatches()).toHaveLength(0);
     // No button is ever removed, so the toolbar keeps the width the overlay places it with.
-    const count = container.querySelectorAll("button").length;
+    const count = container.querySelectorAll(".toolbar > * > button").length;
     render({ color: true, size: false });
+    expect(styleButton()?.disabled).toBe(false);
+    expect(container.querySelectorAll(".toolbar > * > button").length).toBe(count);
+    act(() => styleButton()?.click());
+    expect(swatches().length).toBeGreaterThan(0);
     expect(swatches().every((b) => !b.disabled)).toBe(true);
+    expect(sizes()).toHaveLength(3);
     expect(sizes().every((b) => b.disabled)).toBe(true);
-    expect(container.querySelectorAll("button").length).toBe(count);
     const highlight = container.querySelector<HTMLButtonElement>('button[aria-label="Highlight"]');
-    act(() => highlight?.click());
+    act(() => {
+      highlight?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      highlight?.click();
+    });
     expect(send).toHaveBeenCalledWith({ type: "setTool", tool: "highlight" });
+    // Any other press closes the popover.
+    expect(swatches()).toHaveLength(0);
   } finally {
     act(() => root.unmount());
+    container.remove();
+  }
+});
+
+it("keeps colour and size in a popover that a choice, Escape or a press elsewhere closes", () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const send = vi.fn();
+  // Stands in for the overlay's own Escape handler, which cancels the capture.
+  const overlayKeys = vi.fn();
+  window.addEventListener("keydown", overlayKeys);
+  act(() =>
+    root.render(
+      <Toolbar
+        position={{ x: 0, y: 0 }}
+        mode="capture"
+        tool="arrow"
+        style={{ color: "#ff3b30", size: 1 }}
+        controls={{ color: true, size: true }}
+        canUndo={false}
+        canRedo={false}
+        canDelete={false}
+        canExport={true}
+        keys={{ undo: "", redo: "", copy: "", save: "" }}
+        send={send}
+        onExport={vi.fn()}
+        onCaptureDelayed={vi.fn()}
+        onRecord={vi.fn()}
+      />,
+    ),
+  );
+  const styleButton = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Color and size"]',
+  );
+  const popover = () => container.querySelector('[role="group"]');
+  const open = () => act(() => styleButton?.click());
+  try {
+    expect(styleButton?.getAttribute("aria-haspopup")).toBe("true");
+    expect(styleButton?.getAttribute("aria-expanded")).toBe("false");
+    expect(popover()).toBeNull();
+
+    open();
+    expect(styleButton?.getAttribute("aria-expanded")).toBe("true");
+    expect(popover()?.getAttribute("aria-label")).toBe("Color and size");
+    expect(
+      popover()?.querySelector('button[aria-label="Color #ff3b30"]')?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      popover()
+        ?.querySelector('button[aria-label="Medium stroke and text"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    act(() => popover()?.querySelector<HTMLButtonElement>('[aria-label="Color #0a84ff"]')?.click());
+    expect(send).toHaveBeenCalledWith({ type: "setColor", color: "#0a84ff" });
+    expect(popover()).toBeNull();
+
+    open();
+    act(() =>
+      popover()?.querySelector<HTMLButtonElement>('[aria-label="Large stroke and text"]')?.click(),
+    );
+    expect(send).toHaveBeenCalledWith({ type: "setSize", size: 2 });
+    expect(popover()).toBeNull();
+
+    // The style button toggles it.
+    open();
+    act(() => styleButton?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    open();
+    expect(popover()).toBeNull();
+
+    // Escape closes only the popover; the overlay does not see it and keeps the capture.
+    open();
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(popover()).toBeNull();
+    expect(overlayKeys).not.toHaveBeenCalled();
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(overlayKeys).toHaveBeenCalledOnce();
+
+    // A press on the screen closes it.
+    open();
+    act(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    expect(popover()).toBeNull();
+  } finally {
+    window.removeEventListener("keydown", overlayKeys);
+    act(() => root.unmount());
+    container.remove();
   }
 });
 
@@ -247,7 +355,7 @@ it("shows Turkish labels and tooltips with the shortcut keys in place", () => {
     expect(labels).toContain("Dikdörtgen");
     expect(labels).toContain("Geri Al (⌘Z)");
     expect(labels).toContain("Panoya kopyala (⌘C veya Enter)");
-    expect(labels).toContain("Renk #ff3b30");
+    expect(labels).toContain("Renk ve boyut");
   } finally {
     act(() => root.unmount());
     container.remove();

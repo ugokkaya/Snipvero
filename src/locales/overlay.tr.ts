@@ -13,6 +13,7 @@ export const overlayTr: Record<keyof typeof overlayEn, string> = {
   "overlay.size.medium": "Orta çizgi ve orta metin",
   "overlay.size.large": "Kalın çizgi ve büyük metin",
   "overlay.color": "Renk {color}",
+  "overlay.style": "Renk ve boyut",
   "overlay.undo": "Geri Al ({key})",
   "overlay.redo": "Yinele ({key})",
   "overlay.delete": "Seçili ek açıklamayı sil (Delete)",
