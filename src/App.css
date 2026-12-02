@@ -901,13 +901,19 @@ a {
   background: currentColor;
 }
 
-/* The style button: the current colour and a caret, 36 px wide (STYLE_BUTTON). */
+/* The style button: the current colour, size and a caret, 46 px wide (STYLE_BUTTON). */
 .toolbar-button.toolbar-style {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 36px;
+  width: 46px;
+}
+
+/* The colour and size dots keep their own width in the flex row. */
+.toolbar-style .toolbar-swatch,
+.toolbar-style .toolbar-size {
+  flex: none;
 }
 
 .toolbar-button.toolbar-style[aria-expanded="true"] {

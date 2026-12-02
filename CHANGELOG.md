@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The **Color and size** button shows the current stroke size next to the colour, so both are visible before the
+  panel opens.
+
 ## 0.2.0-beta.2 — 2026-12-02
 
 ### Changed
