@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0-beta.1",
-  "notes": "Snipvero can now record a region of your screen as a video or a GIF, hide sensitive areas of a screenshot, and speaks Turkish.\n\nFull release notes: https://github.com/ugokkaya/Snipvero/releases/tag/v0.2.0-beta.1",
-  "pub_date": "2026-11-21T20:21:47Z",
+  "version": "0.2.0-beta.2",
+  "notes": "The screenshot toolbar is narrower: colour and size now open from a single button.\n\nFull release notes: https://github.com/ugokkaya/Snipvero/releases/tag/v0.2.0-beta.2",
+  "pub_date": "2026-12-02T13:24:22Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZjFuUnFqbXRHOUJma1FPUVVneFM3T2l3VW95SnFVbWdua2UzUFE5dmNyVCtCbTZZWHJLem44cE5iQVFYeTRkazZvbnhuUUw2MDBwMUt4TC9XNHdMUGpDSGpqR280OVFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MjkyNTA3CWZpbGU6U25pcHZlcm9fMC4yLjAtYmV0YS4xX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4wLWJldGEuMQorTmhIMm1FUG1zTUlvdlhrMTlzckhPc0oybjdPanduYWM5VC9UbitMblVURXV6NGZFOEh5WTltUStFT0h2NDVKYmthdTE4SXltTXpkRlFrY0IrK3FCUT09Cg==",
-      "url": "https://github.com/ugokkaya/Snipvero/releases/download/v0.2.0-beta.1/Snipvero_0.2.0-beta.1_aarch64.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZjFuUnFqbXRHOUJ4K3BFOE9Nb2tmanpoa0hFOFNYSVhxcVdVMzlrQU1nTTZKYW56NHhsTm9hWWFTUkhtRUZrajg2WVVKOTBmeW5YSFRSVUp5dFpUcHpNeEgwSGY2VFFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjE3ODYyCWZpbGU6U25pcHZlcm9fMC4yLjAtYmV0YS4yX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4wLWJldGEuMgpMbFZKMmtLUHVpUVpoZXVNREpBZE1HbE5GZVNINDdJbzhnbEszUTliOTZVZ3lTSVNYOHc2Vmd6WkVGdGFNWFBCbE94MmE0alZGVUJaMUZXcjBtSGJEZz09Cg==",
+      "url": "https://github.com/ugokkaya/Snipvero/releases/download/v0.2.0-beta.2/Snipvero_0.2.0-beta.2_aarch64.app.tar.gz"
     }
   }
 }
