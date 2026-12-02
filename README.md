@@ -249,7 +249,8 @@ would otherwise attribute the permission to the terminal app.
 1. Press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd> or choose **Capture** in the menu bar.
 2. Drag to select a region. Drag inside it to move it, or drag a handle to resize it.
 3. Pick a tool in the toolbar below the region and draw. Choose **Select and move** (or click the
-   active tool again) to move, resize or delete annotations.
+   active tool again) to move, resize or delete annotations. The **Color and size** button opens
+   the colours and stroke sizes; <kbd>Esc</kbd> closes that panel without leaving the capture.
    Hover over any toolbar button to see its name and available keyboard shortcut,
    including disabled actions.
 4. Copy or save. Press <kbd>Esc</kbd> to leave without doing either.

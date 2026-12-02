@@ -901,6 +901,51 @@ a {
   background: currentColor;
 }
 
+/* The style button: the current colour and a caret, 36 px wide (STYLE_BUTTON). */
+.toolbar-button.toolbar-style {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+}
+
+.toolbar-button.toolbar-style[aria-expanded="true"] {
+  background: rgb(255 255 255 / 12%);
+}
+
+.toolbar-caret {
+  width: 0;
+  height: 0;
+  border-top: 4px solid currentColor;
+  border-right: 3.5px solid transparent;
+  border-left: 3.5px solid transparent;
+  opacity: 0.7;
+}
+
+.toolbar-popover {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgb(28 28 30 / 96%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+}
+
+.toolbar-popover-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.toolbar-popover-divider {
+  height: 1px;
+  margin: 0 2px;
+  background: rgb(255 255 255 / 14%);
+}
+
 .toolbar-separator {
   flex: none;
   width: 1px;

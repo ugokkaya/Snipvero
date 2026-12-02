@@ -11,6 +11,7 @@ export const overlayEn = {
   "overlay.size.medium": "Medium stroke and text",
   "overlay.size.large": "Large stroke and text",
   "overlay.color": "Color {color}",
+  "overlay.style": "Color and size",
   "overlay.undo": "Undo ({key})",
   "overlay.redo": "Redo ({key})",
   "overlay.delete": "Delete selected annotation (Delete)",

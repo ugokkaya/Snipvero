@@ -102,7 +102,8 @@ export const HIGHLIGHT_OPACITY = 0.4;
 
 /**
  * Which style controls act on a tool or annotation: colour and stroke or text size. The toolbar
- * keeps all its buttons and dims the ones that do nothing, so its width never changes.
+ * dims the ones that do nothing (the style button itself when neither acts), so its width never
+ * changes.
  */
 export function styleControls(kind: Annotation["kind"] | Tool): { color: boolean; size: boolean } {
   switch (kind) {

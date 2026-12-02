@@ -1340,6 +1340,14 @@ the Accessibility permission), keyboard operation, VoiceOver, mixed-DPI placemen
   are dimmed, not hidden, so the toolbar width stays a constant the overlay can place without
   measuring. A fill or highlight selected keeps the toolbar's size, and a blur keeps its colour
   too, instead of resetting them.
+- **Toolbar, amended (2026-12-02):** the six colour and three size buttons moved into a popover
+  opened by one style button (current colour and a caret), taking the toolbar from 23 buttons and
+  732 CSS pixels to 15 buttons and 491. The width is still a constant; the style button is dimmed
+  when neither control acts (Blur), and inside the popover the unused row is dimmed. The popover
+  is placed with `placeOutside` against the style button (below, else above), and closes on a
+  choice, Escape (caught in the capture phase, so it does not also cancel the capture) or a press
+  elsewhere. Cost: changing colour or size takes two clicks instead of one. No dependency added.
+  Verified with unit tests on macOS; not yet checked in the signed app or on Windows.
 - **Known limit:** the mosaic is as strong as its block size; text under a block of 10 CSS pixels
   is unreadable at normal sizes, but a very large font in a large capture may keep a hint of its
   shape. Fill is the choice for secrets.

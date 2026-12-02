@@ -29,7 +29,7 @@ index.html, src/              React frontend (every window loads index.html)
   overlay/SelectionView.tsx   dim, border, handles, size label (visual only, no pointer input)
   overlay/AnnotationLayer.tsx Konva stage over the region (visual only; lazily loaded chunk)
   overlay/TextEditor.tsx      textarea for the text being edited
-  overlay/Toolbar.tsx         floating toolbar (tools, colours, sizes, undo/redo/delete, copy/save, record);
+  overlay/Toolbar.tsx         floating toolbar (tools, colour/size popover, undo/redo/delete, copy/save, record);
                               only a Record button when the overlay was opened to choose a region to record
   recording/RecordingAudio.tsx   the two sound switches of the main window, microphone guidance
   recording/audio.ts          pure microphone view state and sound label

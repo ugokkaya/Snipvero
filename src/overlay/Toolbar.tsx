@@ -1,4 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { COLORS, type SizeLevel, type Style, type Tool } from "./annotations";
 import { placeOutside, type Point, type Size } from "./coords";
 import type { EditorAction } from "./editor";
@@ -9,15 +17,26 @@ const BUTTON = 28;
 const GAP = 2;
 const PADDING = 4;
 const SEPARATOR = 7;
-const BUTTONS = 7 + COLORS.length + 3 + 3 + 4;
-const SEPARATORS = 4;
+/** Tools, undo/redo/delete, delayed/copy/save/record; colour and size sit behind the style button. */
+const BUTTONS = 7 + 3 + 4;
+/** The style button: the current colour and a caret (the `.toolbar-style` CSS width). */
+const STYLE_BUTTON = 36;
+const SEPARATORS = 3;
 /** The labelled Record button of the record-only toolbar (the `.toolbar-record` CSS width). */
 const RECORD_BUTTON = 88;
 
 export const TOOLBAR_SIZE: Size = {
-  width: 2 * PADDING + BUTTONS * BUTTON + SEPARATORS * SEPARATOR + (BUTTONS + SEPARATORS - 1) * GAP,
+  width:
+    2 * PADDING +
+    BUTTONS * BUTTON +
+    STYLE_BUTTON +
+    SEPARATORS * SEPARATOR +
+    (BUTTONS + 1 + SEPARATORS - 1) * GAP,
   height: 2 * PADDING + BUTTON,
 };
+
+/** Gap between the style button and its popover, in CSS pixels. */
+const POPOVER_GAP = 6;
 
 /** Opened to choose a region to record: only the Record button is offered. */
 export const RECORD_TOOLBAR_SIZE: Size = {
@@ -134,6 +153,70 @@ function ToolbarTooltip({ id, anchor, label }: { id: string; anchor: HTMLElement
   );
 }
 
+/**
+ * Colour and size choices, opened from the style button. Placed below the button, or above it when
+ * the screen has no room. Escape and a press anywhere else close it; Escape then does not also
+ * cancel the capture, because this listener runs first, in the capture phase.
+ */
+function StylePopover({
+  anchor,
+  label,
+  onClose,
+  children,
+}: {
+  anchor: HTMLElement;
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const element = ref.current;
+      if (!element) return;
+      const position = placeOutside(
+        anchor.getBoundingClientRect(),
+        element.getBoundingClientRect(),
+        { width: window.innerWidth, height: window.innerHeight },
+        POPOVER_GAP,
+        "below",
+      );
+      element.style.left = `${position.x}px`;
+      element.style.top = `${position.y}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [anchor]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      // The style button toggles the popover itself.
+      if (target instanceof Node && (ref.current?.contains(target) || anchor.contains(target))) {
+        return;
+      }
+      onClose();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, [anchor, onClose]);
+  return (
+    <div ref={ref} role="group" aria-label={label} className="toolbar-popover">
+      {children}
+    </div>
+  );
+}
+
 /** Floating annotation toolbar next to the selection (FR-4). */
 export function Toolbar(props: Props) {
   useLanguage();
@@ -143,6 +226,9 @@ export function Toolbar(props: Props) {
     label: string;
     anchor: HTMLElement;
   } | null>(null);
+  // The style button's anchor while the popover is open.
+  const [styleAnchor, setStyleAnchor] = useState<HTMLElement | null>(null);
+  const closeStyle = useCallback(() => setStyleAnchor(null), []);
   const {
     position,
     mode,
@@ -158,12 +244,16 @@ export function Toolbar(props: Props) {
     onExport,
   } = props;
   const size = toolbarSize(mode);
+  // Blur ignores both colour and size: the style button is then dimmed and its popover closed.
+  const styleEnabled = controls.color || controls.size;
+  const styleOpen = styleAnchor !== null && styleEnabled;
   const button = (
     key: string,
     label: string,
     content: ReactNode,
-    onClick: () => void,
-    options: { pressed?: boolean; disabled?: boolean; className?: string } = {},
+    /** Gets the button's anchor, which the style popover is placed against. */
+    onClick: (anchor: HTMLElement) => void,
+    options: { pressed?: boolean; expanded?: boolean; disabled?: boolean; className?: string } = {},
   ) => (
     <span
       key={key}
@@ -181,7 +271,11 @@ export function Toolbar(props: Props) {
         tabIndex={-1}
         disabled={options.disabled}
         {...(options.pressed !== undefined && { "aria-pressed": options.pressed })}
-        onClick={onClick}
+        {...(options.expanded !== undefined && {
+          "aria-haspopup": "true",
+          "aria-expanded": options.expanded,
+        })}
+        onClick={(event) => onClick(event.currentTarget.parentElement ?? event.currentTarget)}
       >
         {content}
       </button>
@@ -235,27 +329,55 @@ export function Toolbar(props: Props) {
               ),
             )}
             <span className="toolbar-separator" />
-            {COLORS.map((color) =>
-              button(
-                color,
-                t("overlay.color", { color }),
-                <span className="toolbar-swatch" style={{ background: color }} />,
-                () => send({ type: "setColor", color }),
-                { pressed: color === style.color, disabled: !controls.color },
-              ),
+            {button(
+              "style",
+              t("overlay.style"),
+              <>
+                <span className="toolbar-swatch" style={{ background: style.color }} />
+                <span className="toolbar-caret" />
+              </>,
+              (anchor) => setStyleAnchor((open) => (open ? null : anchor)),
+              {
+                expanded: styleOpen,
+                disabled: !styleEnabled,
+                className: "toolbar-button toolbar-style",
+              },
             )}
-            <span className="toolbar-separator" />
-            {([0, 1, 2] as const satisfies readonly SizeLevel[]).map((size) =>
-              button(
-                `size-${size}`,
-                t(SIZE_LABELS[size]),
-                <span
-                  className="toolbar-size"
-                  style={{ width: 4 + size * 4, height: 4 + size * 4 }}
-                />,
-                () => send({ type: "setSize", size }),
-                { pressed: size === style.size, disabled: !controls.size },
-              ),
+            {styleOpen && styleAnchor && (
+              <StylePopover anchor={styleAnchor} label={t("overlay.style")} onClose={closeStyle}>
+                <div className="toolbar-popover-row">
+                  {COLORS.map((color) =>
+                    button(
+                      color,
+                      t("overlay.color", { color }),
+                      <span className="toolbar-swatch" style={{ background: color }} />,
+                      () => {
+                        send({ type: "setColor", color });
+                        closeStyle();
+                      },
+                      { pressed: color === style.color, disabled: !controls.color },
+                    ),
+                  )}
+                </div>
+                <span className="toolbar-popover-divider" />
+                <div className="toolbar-popover-row">
+                  {([0, 1, 2] as const satisfies readonly SizeLevel[]).map((size) =>
+                    button(
+                      `size-${size}`,
+                      t(SIZE_LABELS[size]),
+                      <span
+                        className="toolbar-size"
+                        style={{ width: 4 + size * 4, height: 4 + size * 4 }}
+                      />,
+                      () => {
+                        send({ type: "setSize", size });
+                        closeStyle();
+                      },
+                      { pressed: size === style.size, disabled: !controls.size },
+                    ),
+                  )}
+                </div>
+              </StylePopover>
             )}
             <span className="toolbar-separator" />
             {button(

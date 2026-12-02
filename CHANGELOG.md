@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The screenshot toolbar is narrower: colour and size moved behind one **Color and size** button that opens a small
+  panel. Choosing a colour or size, pressing Esc or clicking elsewhere closes it.
+
 ## 0.2.0-beta.1 — 2026-11-21
 
 ### Added
