@@ -11,8 +11,8 @@ afterEach(() => setLanguage("en"));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 it("is as wide as 14 buttons, the style button, three separators and their gaps", () => {
-  // 4 + 14 × 28 + 36 + 3 × 7 + 17 × 2 + 4: colour and size moved into the popover.
-  expect(TOOLBAR_SIZE).toEqual({ width: 491, height: 36 });
+  // 4 + 14 × 28 + 46 + 3 × 7 + 17 × 2 + 4: colour and size moved into the popover.
+  expect(TOOLBAR_SIZE).toEqual({ width: 501, height: 36 });
 });
 
 it("shows custom tooltips for every tool, including disabled actions, without changing clicks", () => {
@@ -164,6 +164,8 @@ it("offers fill, blur and highlight, and dims the style buttons they do not use"
     const count = container.querySelectorAll(".toolbar > * > button").length;
     render({ color: true, size: false });
     expect(styleButton()?.disabled).toBe(false);
+    // Fill and Highlight ignore the size: its dot on the button is dimmed like the size buttons.
+    expect(styleButton()?.querySelector<HTMLElement>(".toolbar-size")?.style.opacity).toBe("0.35");
     expect(container.querySelectorAll(".toolbar > * > button").length).toBe(count);
     act(() => styleButton()?.click());
     expect(swatches().length).toBeGreaterThan(0);
@@ -218,6 +220,12 @@ it("keeps colour and size in a popover that a choice, Escape or a press elsewher
   const popover = () => container.querySelector('[role="group"]');
   const open = () => act(() => styleButton?.click());
   try {
+    // Closed, the button shows both the colour and the size (medium: an 8 px dot).
+    const swatch = styleButton?.querySelector<HTMLElement>(".toolbar-swatch");
+    const dot = styleButton?.querySelector<HTMLElement>(".toolbar-size");
+    expect(swatch?.style.background).toContain("#ff3b30");
+    expect(dot?.dataset.size).toBe("1");
+    expect(dot?.style.width).toBe("8px");
     expect(styleButton?.getAttribute("aria-haspopup")).toBe("true");
     expect(styleButton?.getAttribute("aria-expanded")).toBe("false");
     expect(popover()).toBeNull();

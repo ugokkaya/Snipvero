@@ -19,8 +19,8 @@ const PADDING = 4;
 const SEPARATOR = 7;
 /** Tools, undo/redo/delete, delayed/copy/save/record; colour and size sit behind the style button. */
 const BUTTONS = 7 + 3 + 4;
-/** The style button: the current colour and a caret (the `.toolbar-style` CSS width). */
-const STYLE_BUTTON = 36;
+/** The style button: the current colour, size and a caret (the `.toolbar-style` CSS width). */
+const STYLE_BUTTON = 46;
 const SEPARATORS = 3;
 /** The labelled Record button of the record-only toolbar (the `.toolbar-record` CSS width). */
 const RECORD_BUTTON = 88;
@@ -334,6 +334,16 @@ export function Toolbar(props: Props) {
               t("overlay.style"),
               <>
                 <span className="toolbar-swatch" style={{ background: style.color }} />
+                {/* The same dot as the size buttons, so the closed button shows the size too. */}
+                <span
+                  className="toolbar-size"
+                  data-size={style.size}
+                  style={{
+                    width: 4 + style.size * 4,
+                    height: 4 + style.size * 4,
+                    ...(!controls.size && { opacity: 0.35 }),
+                  }}
+                />
                 <span className="toolbar-caret" />
               </>,
               (anchor) => setStyleAnchor((open) => (open ? null : anchor)),

@@ -1341,8 +1341,9 @@ the Accessibility permission), keyboard operation, VoiceOver, mixed-DPI placemen
   measuring. A fill or highlight selected keeps the toolbar's size, and a blur keeps its colour
   too, instead of resetting them.
 - **Toolbar, amended (2026-12-02):** the six colour and three size buttons moved into a popover
-  opened by one style button (current colour and a caret), taking the toolbar from 23 buttons and
-  732 CSS pixels to 15 buttons and 491. The width is still a constant; the style button is dimmed
+  opened by one style button (current colour, a size dot and a caret), taking the toolbar from 23
+  buttons and 732 CSS pixels to 15 buttons and 501 (491 in 0.2.0-beta.2, before the size dot was
+  added, because the closed button showed only the colour). The width is still a constant; the style button is dimmed
   when neither control acts (Blur), and inside the popover the unused row is dimmed. The popover
   is placed with `placeOutside` against the style button (below, else above), and closes on a
   choice, Escape (caught in the capture phase, so it does not also cancel the capture) or a press
